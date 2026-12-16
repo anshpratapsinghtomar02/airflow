@@ -35,7 +35,11 @@ from airflow.providers.common.compat.sdk import (
 )
 from airflow.providers.common.sql.hooks.sql import DbApiHook
 from airflow.providers.trino.version_compat import AIRFLOW_V_3_0_PLUS
-from airflow.utils.helpers import exactly_one
+
+
+def _exactly_one(*args: Any) -> bool:
+    return sum(map(bool, args)) == 1
+
 
 if AIRFLOW_V_3_0_PLUS:
     from airflow.sdk.execution_time.context import AIRFLOW_VAR_NAME_FORMAT_MAPPING, DEFAULT_FORMAT_PREFIX
@@ -164,7 +168,7 @@ class TrinoHook(DbApiHook):
         if db.password and db.login:
             auth = trino.auth.BasicAuthentication(db.login, db.password)
         elif extra.get("auth") == "jwt":
-            if not exactly_one(jwt_file := "jwt__file" in extra, jwt_token := "jwt__token" in extra):
+            if not _exactly_one(jwt_file := "jwt__file" in extra, jwt_token := "jwt__token" in extra):
                 msg = (
                     "When auth set to 'jwt' then expected exactly one parameter 'jwt__file' or 'jwt__token'"
                     " in connection extra, but "
