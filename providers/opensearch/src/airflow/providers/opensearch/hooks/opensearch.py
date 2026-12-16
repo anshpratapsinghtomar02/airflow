@@ -27,7 +27,13 @@ if TYPE_CHECKING:
     from opensearchpy import Connection as OpenSearchConnectionClass
 
 from airflow.providers.common.compat.sdk import AirflowException, BaseHook
-from airflow.utils.strings import to_boolean
+
+
+def _to_boolean(astring: str | None) -> bool:
+    """Convert a string to a boolean."""
+    if astring is None:
+        return False
+    return astring.strip().lower() in {"on", "t", "true", "y", "yes", "1"}
 
 
 class OpenSearchClientArguments(TypedDict, total=False):
@@ -71,13 +77,13 @@ class OpenSearchHook(BaseHook):
         self.log_query = log_query
 
         extra = self.conn.extra_dejson
-        self.use_ssl = to_boolean(str(extra.get("use_ssl", False)))
-        self.verify_certs = to_boolean(str(extra.get("verify_certs", False)))
+        self.use_ssl = _to_boolean(str(extra.get("use_ssl", False)))
+        self.verify_certs = _to_boolean(str(extra.get("verify_certs", False)))
         self.url_prefix = extra.get("url_prefix")
         self.timeout = int(extra["timeout"]) if extra.get("timeout") is not None else None
         self.headers = extra.get("headers")
         self.http_compress = (
-            to_boolean(str(extra["http_compress"])) if extra.get("http_compress") is not None else None
+            _to_boolean(str(extra["http_compress"])) if extra.get("http_compress") is not None else None
         )
         self.opaque_id = extra.get("opaque_id")
         self.scheme = extra.get("scheme")
