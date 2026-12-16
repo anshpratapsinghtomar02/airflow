@@ -42,7 +42,6 @@ from urllib3.exceptions import ConnectTimeoutError
 from airflow.providers.common.compat.sdk import BaseHook
 from airflow.providers.http.exceptions import HttpErrorException, HttpMethodException, HttpSrvLookupException
 from airflow.utils.log.logging_mixin import LoggingMixin
-from airflow.utils.strings import to_boolean
 
 if TYPE_CHECKING:
     from aiohttp.client_middlewares import ClientHandlerType, ClientMiddlewareType
@@ -51,6 +50,14 @@ if TYPE_CHECKING:
     from requests.adapters import HTTPAdapter
 
     from airflow.models import Connection
+
+
+def _to_boolean(astring: str | None) -> bool:
+    """Convert a string to a boolean."""
+    if astring is None:
+        return False
+    return astring.strip().lower() in {"on", "t", "true", "y", "yes", "1"}
+
 
 # requests-only extra options with no aiohttp equivalent; aiohttp's request methods raise
 # TypeError on unexpected kwargs, so HttpAsyncHook must strip these before the request call.
@@ -323,7 +330,7 @@ class HttpHook(BaseHook):
         host = connection.host or self.default_host
         schema = connection.schema or "http"
         extra = connection.extra_dejson
-        self._srv_lookup_enabled = to_boolean(str(extra.get("srv_lookup", False)))
+        self._srv_lookup_enabled = _to_boolean(str(extra.get("srv_lookup", False)))
         # RFC 3986 (https://www.rfc-editor.org/rfc/rfc3986.html#page-16)
         if "://" in host:
             self.base_url = host
@@ -888,7 +895,7 @@ class HttpAsyncHook(BaseHook):
                     connection_headers = set(conn_extra_options)
 
                 extra = conn.extra_dejson
-                self._srv_lookup_enabled = to_boolean(str(extra.get("srv_lookup", False)))
+                self._srv_lookup_enabled = _to_boolean(str(extra.get("srv_lookup", False)))
                 if self._srv_lookup_enabled:
                     # When SRV lookup is enabled, ``host`` is the SRV record name (e.g.
                     # ``_http._tcp.example.com``), not a directly connectable hostname.
