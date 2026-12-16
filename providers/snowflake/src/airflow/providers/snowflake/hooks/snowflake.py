@@ -48,7 +48,6 @@ from airflow.providers.common.sql.hooks.handlers import return_single_query_resu
 from airflow.providers.common.sql.hooks.lineage import send_sql_hook_lineage
 from airflow.providers.common.sql.hooks.sql import DbApiHook
 from airflow.providers.snowflake.utils.openlineage import fix_snowflake_sqlalchemy_uri
-from airflow.utils.strings import to_boolean
 
 OAUTH_REQUEST_TIMEOUT = 30  # seconds, avoid hanging tasks on token request
 OAUTH_EXPIRY_BUFFER = 30
@@ -72,8 +71,10 @@ if TYPE_CHECKING:
 
 
 def _try_to_boolean(value: Any):
-    if isinstance(value, (str, type(None))):
-        return to_boolean(value)
+    if value is None:
+        return False
+    if isinstance(value, str):
+        return value.strip().lower() in {"on", "t", "true", "y", "yes", "1"}
     return value
 
 
