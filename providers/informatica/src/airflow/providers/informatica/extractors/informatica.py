@@ -17,20 +17,23 @@
 # under the License.
 from __future__ import annotations
 
+import logging
+from functools import cached_property
 from typing import TYPE_CHECKING, Any
-
-from airflow.utils.log.logging_mixin import LoggingMixin
 
 if TYPE_CHECKING:
     from airflow.providers.informatica.hooks.edc import InformaticaEDCHook
 
 
-class InformaticaLineageExtractor(LoggingMixin):
+class InformaticaLineageExtractor:
     """Extracts lineage information from Informatica EDC and converts to Airflow Assets."""
 
     def __init__(self, edc_hook: InformaticaEDCHook) -> None:
-        super().__init__()
         self.edc_hook = edc_hook
+
+    @cached_property
+    def log(self) -> logging.Logger:
+        return logging.getLogger(f"{self.__class__.__module__}.{self.__class__.__name__}")
 
     def get_object(self, object_id: str) -> dict[str, Any]:
         """Return Informatica catalog object by id via EDC hook."""
