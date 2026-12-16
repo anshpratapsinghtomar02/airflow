@@ -19,6 +19,7 @@
 
 from __future__ import annotations
 
+import getpass
 import os
 import selectors
 import warnings
@@ -36,7 +37,6 @@ from airflow.exceptions import AirflowProviderDeprecationWarning
 from airflow.providers.common.compat.connection import get_async_connection, get_async_extra_dejson
 from airflow.providers.common.compat.sdk import AirflowException, BaseHook
 from airflow.providers.ssh.tunnel import AsyncSSHTunnel, SSHTunnel
-from airflow.utils.platform import getuser
 
 try:
     from airflow.sdk.definitions._internal.types import NOTSET, ArgNotSet
@@ -317,7 +317,7 @@ class SSHHook(BaseHook):
                 self.remote_host,
                 self.ssh_conn_id,
             )
-            self.username = getuser()
+            self.username = getpass.getuser()
 
         user_ssh_config_filename = os.path.expanduser("~/.ssh/config")
         if os.path.isfile(user_ssh_config_filename):
