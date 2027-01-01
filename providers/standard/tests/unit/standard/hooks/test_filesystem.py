@@ -37,3 +37,14 @@ class TestFSHook:
         fs_hook = FSHook(fs_conn_id="fs_default")
 
         assert fs_hook.get_path() == "/"
+
+    def test_get_path_with_null_extra_path(self, monkeypatch):
+        from airflow.models import Connection
+
+        conn = Connection(conn_id="fs_null", conn_type="fs", extra='{"path": null}')
+        monkeypatch.setattr(FSHook, "get_connection", lambda self, conn_id: conn)
+
+        fs_hook = FSHook(fs_conn_id="fs_null")
+
+        assert fs_hook.get_path() == ""
+        assert fs_hook.test_connection() == (False, "File Path is undefined.")

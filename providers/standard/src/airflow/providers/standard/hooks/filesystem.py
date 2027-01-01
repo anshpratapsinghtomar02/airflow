@@ -62,7 +62,7 @@ class FSHook(BaseHook):
     def __init__(self, fs_conn_id: str = default_conn_name, **kwargs):
         super().__init__(**kwargs)
         conn = self.get_connection(fs_conn_id)
-        self.basepath = conn.extra_dejson.get("path", "")
+        self.basepath = conn.extra_dejson.get("path") or ""
         self.conn = conn
 
     def get_conn(self) -> None:
